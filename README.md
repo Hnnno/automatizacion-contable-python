@@ -18,3 +18,12 @@ cd ../06_control_monotributo_alertas && python3 control_monotributo.py
 ```
 
 Cada carpeta tiene su propio README con el detalle.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+La suite cubre `parse_monto` (formatos argentinos y anglosajones, miles sin decimales, negativos y espacios), `parse_fecha` y una corrida de la conciliación bancaria de ejemplo. Los reportes de esa corrida se escriben en un directorio temporal, no en el repositorio.
