@@ -58,8 +58,27 @@ ESTADOS = {
 
 
 def parse_monto(valor) -> float:
-    s = str(valor).strip().replace("$", "").replace(" ", "")
+    """Convierte montos en formato argentino o anglosajón a float.
+
+    Reglas:
+      - Si aparecen '.' y ',', el último separador es el decimal
+        (1.250.000,50 y 1,250,000.50 → 1250000.50).
+      - Varios separadores iguales se toman como miles (1.250.000 → 1250000).
+      - Un único '.' o ',' seguido de exactamente 3 dígitos y sin otro
+        separador se toma como miles (1.250 → 1250); en cualquier otro
+        caso el separador único es decimal (12,50 / 12.50 / 1250000.00).
+      - Acepta '$', espacios (también no separables), signo '-' y
+        negativos contables entre paréntesis: (1.500,00) → -1500.
+    """
+    if valor is None or (isinstance(valor, float) and pd.isna(valor)):
+        return 0.0
+    original = valor
+    s = str(valor).strip().replace("$", "").replace(" ", "").replace("\u00a0", "")
     if s == "" or s.lower() == "nan":
+        return 0.0
+    negativo = s.startswith("-") or (s.startswith("(") and s.endswith(")"))
+    s = s.strip("-()").strip()
+    if s == "":
         return 0.0
     if "," in s and "." in s:
         if s.rfind(",") > s.rfind("."):
@@ -67,8 +86,20 @@ def parse_monto(valor) -> float:
         else:
             s = s.replace(",", "")
     elif "," in s:
-        s = s.replace(",", ".")
-    return float(s)
+        partes = s.split(",")
+        if len(partes) > 2 or (len(partes) == 2 and len(partes[1]) == 3):
+            s = s.replace(",", "")
+        else:
+            s = s.replace(",", ".")
+    elif "." in s:
+        partes = s.split(".")
+        if len(partes) > 2 or (len(partes) == 2 and len(partes[1]) == 3):
+            s = s.replace(".", "")
+    try:
+        n = float(s)
+    except ValueError:
+        raise ValueError(f"Monto no reconocido: {original!r}") from None
+    return -n if negativo else n
 
 
 def normalizar_cuit(valor) -> str:

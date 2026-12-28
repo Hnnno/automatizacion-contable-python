@@ -1,0 +1,4 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+06_control_monotributo_alertas/control_monotributo.db
