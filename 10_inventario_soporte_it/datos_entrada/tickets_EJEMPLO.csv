@@ -1,0 +1,61 @@
+﻿id_ticket;id_activo;descripcion;prioridad;estado;responsable;creado;resuelto;origen
+SOP-0001;IT-001;Equipo con funcionamiento lento;Media;Abierto;Técnico Ejemplo 1;2026-10-05 14:45;;datos de ejemplo
+SOP-0002;IT-008;Lector de códigos no responde;Media;Resuelto;Técnico Ejemplo 2;2026-11-05 08:00;2026-11-07 03:12;datos de ejemplo
+SOP-0003;IT-015;Monitor sin señal de video;Media;Resuelto;Técnico Ejemplo 3;2026-11-19 13:00;2026-11-20 09:24;datos de ejemplo
+SOP-0004;IT-022;Impresora de etiquetas desconfigurada;Media;Resuelto;Técnico Ejemplo 1;2026-10-30 08:30;2026-11-01 03:42;datos de ejemplo
+SOP-0005;IT-029;Pérdida de conexión a internet;Media;Resuelto;Técnico Ejemplo 2;2026-11-02 09:30;2026-11-04 04:42;datos de ejemplo
+SOP-0006;IT-036;Impresora fiscal con error de impresión;Media;Resuelto;Técnico Ejemplo 3;2026-10-10 13:15;2026-10-12 08:27;datos de ejemplo
+SOP-0007;IT-003;Terminal POS no procesa cobros;Baja;Resuelto;Técnico Ejemplo 1;2026-11-03 08:30;2026-11-07 13:18;datos de ejemplo
+SOP-0008;IT-010;Falla de acceso al sistema;Crítica;Resuelto;Técnico Ejemplo 2;2026-10-24 12:15;2026-10-24 13:03;datos de ejemplo
+SOP-0009;IT-017;Equipo con funcionamiento lento;Alta;Resuelto;Técnico Ejemplo 3;2026-11-06 09:00;2026-11-06 20:12;datos de ejemplo
+SOP-0010;IT-024;Lector de códigos no responde;Baja;Resuelto;Técnico Ejemplo 1;2026-11-18 16:15;2026-11-20 04:15;datos de ejemplo
+SOP-0011;IT-031;Monitor sin señal de video;Media;Resuelto;Técnico Ejemplo 2;2026-11-05 10:30;2026-11-07 05:42;datos de ejemplo
+SOP-0012;IT-038;Impresora de etiquetas desconfigurada;Baja;Resuelto;Técnico Ejemplo 3;2026-10-28 11:15;2026-10-31 00:27;datos de ejemplo
+SOP-0013;IT-005;Pérdida de conexión a internet;Media;Abierto;Técnico Ejemplo 1;2026-11-12 13:45;;datos de ejemplo
+SOP-0014;IT-012;Impresora fiscal con error de impresión;Media;Resuelto;Técnico Ejemplo 2;2026-10-16 11:00;2026-10-17 09:48;datos de ejemplo
+SOP-0015;IT-019;Terminal POS no procesa cobros;Crítica;Resuelto;Técnico Ejemplo 3;2026-11-05 11:15;2026-11-05 12:03;datos de ejemplo
+SOP-0016;IT-026;Falla de acceso al sistema;Crítica;Resuelto;Técnico Ejemplo 1;2026-11-10 08:15;2026-11-10 09:39;datos de ejemplo
+SOP-0017;IT-033;Equipo con funcionamiento lento;Baja;En curso;Técnico Ejemplo 2;2026-11-25 13:00;;datos de ejemplo
+SOP-0018;IT-040;Lector de códigos no responde;Alta;Resuelto;Técnico Ejemplo 3;2026-11-12 15:15;2026-11-13 05:39;datos de ejemplo
+SOP-0019;IT-007;Monitor sin señal de video;Alta;Resuelto;Técnico Ejemplo 1;2026-11-26 17:45;2026-11-26 23:21;datos de ejemplo
+SOP-0020;IT-014;Impresora de etiquetas desconfigurada;Media;Resuelto;Técnico Ejemplo 2;2026-11-21 14:15;2026-11-21 22:39;datos de ejemplo
+SOP-0021;IT-021;Pérdida de conexión a internet;Crítica;Resuelto;Técnico Ejemplo 3;2026-10-28 13:45;2026-10-28 18:09;datos de ejemplo
+SOP-0022;IT-028;Impresora fiscal con error de impresión;Media;Resuelto;Técnico Ejemplo 1;2026-11-16 08:00;2026-11-16 12:48;datos de ejemplo
+SOP-0023;IT-035;Terminal POS no procesa cobros;Media;Resuelto;Técnico Ejemplo 2;2026-10-22 09:15;2026-10-23 02:03;datos de ejemplo
+SOP-0024;IT-002;Falla de acceso al sistema;Alta;Resuelto;Técnico Ejemplo 3;2026-10-29 10:45;2026-10-29 14:45;datos de ejemplo
+SOP-0025;IT-009;Equipo con funcionamiento lento;Alta;Abierto;Técnico Ejemplo 1;2026-10-16 09:45;;datos de ejemplo
+SOP-0026;IT-016;Lector de códigos no responde;Crítica;Resuelto;Técnico Ejemplo 2;2026-11-11 16:00;2026-11-11 17:24;datos de ejemplo
+SOP-0027;IT-023;Monitor sin señal de video;Baja;Resuelto;Técnico Ejemplo 3;2026-11-24 11:15;2026-11-27 18:27;datos de ejemplo
+SOP-0028;IT-030;Impresora de etiquetas desconfigurada;Media;Resuelto;Técnico Ejemplo 1;2026-10-14 14:00;2026-10-15 02:00;datos de ejemplo
+SOP-0029;IT-037;Pérdida de conexión a internet;Media;Resuelto;Técnico Ejemplo 2;2026-10-25 12:45;2026-10-26 09:09;datos de ejemplo
+SOP-0030;IT-004;Impresora fiscal con error de impresión;Media;Resuelto;Técnico Ejemplo 3;2026-11-16 16:45;2026-11-17 04:45;datos de ejemplo
+SOP-0031;IT-011;Terminal POS no procesa cobros;Alta;Resuelto;Técnico Ejemplo 1;2026-10-14 08:00;2026-10-14 15:36;datos de ejemplo
+SOP-0032;IT-018;Falla de acceso al sistema;Crítica;Resuelto;Técnico Ejemplo 2;2026-11-07 15:15;2026-11-07 16:03;datos de ejemplo
+SOP-0033;IT-025;Equipo con funcionamiento lento;Baja;Resuelto;Técnico Ejemplo 3;2026-10-06 10:00;2026-10-07 11:12;datos de ejemplo
+SOP-0034;IT-032;Lector de códigos no responde;Media;Resuelto;Técnico Ejemplo 1;2026-10-16 14:00;2026-10-17 06:48;datos de ejemplo
+SOP-0035;IT-039;Monitor sin señal de video;Media;Resuelto;Técnico Ejemplo 2;2026-10-03 17:00;2026-10-04 19:24;datos de ejemplo
+SOP-0036;IT-006;Impresora de etiquetas desconfigurada;Media;Resuelto;Técnico Ejemplo 3;2026-11-06 16:30;2026-11-07 12:54;datos de ejemplo
+SOP-0037;IT-013;Pérdida de conexión a internet;Alta;Abierto;Técnico Ejemplo 1;2026-11-15 13:15;;datos de ejemplo
+SOP-0038;IT-020;Impresora fiscal con error de impresión;Media;Resuelto;Técnico Ejemplo 2;2026-11-12 12:45;2026-11-13 11:33;datos de ejemplo
+SOP-0039;IT-027;Terminal POS no procesa cobros;Baja;Resuelto;Técnico Ejemplo 3;2026-10-05 08:45;2026-10-06 09:57;datos de ejemplo
+SOP-0040;IT-034;Falla de acceso al sistema;Crítica;Resuelto;Técnico Ejemplo 1;2026-10-14 16:30;2026-10-14 18:30;datos de ejemplo
+SOP-0041;IT-001;Equipo con funcionamiento lento;Baja;Resuelto;Técnico Ejemplo 2;2026-11-26 09:15;2026-11-29 05:39;datos de ejemplo
+SOP-0042;IT-008;Lector de códigos no responde;Alta;Resuelto;Técnico Ejemplo 3;2026-10-29 16:30;2026-10-30 06:54;datos de ejemplo
+SOP-0043;IT-015;Monitor sin señal de video;Crítica;Resuelto;Técnico Ejemplo 1;2026-11-22 16:30;2026-11-22 17:54;datos de ejemplo
+SOP-0044;IT-022;Impresora de etiquetas desconfigurada;Baja;Resuelto;Técnico Ejemplo 2;2026-10-09 12:00;2026-10-10 13:12;datos de ejemplo
+SOP-0045;IT-029;Pérdida de conexión a internet;Media;Resuelto;Técnico Ejemplo 3;2026-10-10 12:30;2026-10-11 05:18;datos de ejemplo
+SOP-0046;IT-036;Impresora fiscal con error de impresión;Media;Resuelto;Técnico Ejemplo 1;2026-10-14 12:45;2026-10-15 09:09;datos de ejemplo
+SOP-0047;IT-003;Terminal POS no procesa cobros;Baja;Resuelto;Técnico Ejemplo 2;2026-11-24 08:00;2026-11-27 15:12;datos de ejemplo
+SOP-0048;IT-010;Falla de acceso al sistema;Baja;Resuelto;Técnico Ejemplo 3;2026-10-03 08:30;2026-10-04 20:30;datos de ejemplo
+SOP-0049;IT-017;Equipo con funcionamiento lento;Media;Abierto;Técnico Ejemplo 1;2026-10-17 10:45;;datos de ejemplo
+SOP-0050;IT-024;Lector de códigos no responde;Media;Resuelto;Técnico Ejemplo 2;2026-11-05 08:00;2026-11-05 16:24;datos de ejemplo
+SOP-0051;IT-031;Monitor sin señal de video;Baja;Resuelto;Técnico Ejemplo 3;2026-11-14 10:00;2026-11-17 06:24;datos de ejemplo
+SOP-0052;IT-038;Impresora de etiquetas desconfigurada;Media;Resuelto;Técnico Ejemplo 1;2026-10-10 14:15;2026-10-10 19:03;datos de ejemplo
+SOP-0053;IT-005;Pérdida de conexión a internet;Alta;Resuelto;Técnico Ejemplo 2;2026-11-27 08:30;2026-11-27 14:06;datos de ejemplo
+SOP-0054;IT-012;Impresora fiscal con error de impresión;Media;Resuelto;Técnico Ejemplo 3;2026-11-12 09:30;2026-11-14 04:42;datos de ejemplo
+SOP-0055;IT-019;Terminal POS no procesa cobros;Baja;Resuelto;Técnico Ejemplo 1;2026-10-27 17:15;2026-10-29 19:39;datos de ejemplo
+SOP-0056;IT-026;Falla de acceso al sistema;Baja;Resuelto;Técnico Ejemplo 2;2026-11-21 10:45;2026-11-22 01:09;datos de ejemplo
+SOP-0057;IT-033;Equipo con funcionamiento lento;Alta;Resuelto;Técnico Ejemplo 3;2026-10-22 14:15;2026-10-22 21:03;datos de ejemplo
+SOP-0058;IT-040;Lector de códigos no responde;Alta;Resuelto;Técnico Ejemplo 1;2026-11-14 09:45;2026-11-14 11:21;datos de ejemplo
+SOP-0059;IT-007;Monitor sin señal de video;Baja;Resuelto;Técnico Ejemplo 2;2026-10-15 11:45;2026-10-18 08:09;datos de ejemplo
+SOP-0060;IT-014;Impresora de etiquetas desconfigurada;Alta;Cancelado;Técnico Ejemplo 3;2026-11-20 11:15;;datos de ejemplo

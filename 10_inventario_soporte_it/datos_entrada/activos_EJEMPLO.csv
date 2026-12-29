@@ -1,0 +1,41 @@
+﻿id_activo;tipo;numero_serie;ubicacion;estado;fecha_compra;vencimiento_garantia;origen
+IT-001;PC de escritorio;SERIE-EJEMPLO-0001;Casa Central;En uso;2025-10-16;2026-11-11;datos de ejemplo
+IT-002;Notebook;SERIE-EJEMPLO-0002;Sucursal Norte;En uso;2024-10-08;2026-12-07;datos de ejemplo
+IT-003;Terminal POS;SERIE-EJEMPLO-0003;Sucursal Sur;En uso;2026-01-24;2026-12-03;datos de ejemplo
+IT-004;Impresora fiscal;SERIE-EJEMPLO-0004;Depósito;En uso;2025-07-12;2027-01-05;datos de ejemplo
+IT-005;Router;SERIE-EJEMPLO-0005;Administración;En uso;2024-02-02;2027-03-31;datos de ejemplo
+IT-006;Impresora de etiquetas;SERIE-EJEMPLO-0006;Casa Central;En uso;2024-08-26;2028-07-30;datos de ejemplo
+IT-007;Monitor;SERIE-EJEMPLO-0007;Depósito;En depósito;2025-07-28;2027-09-20;datos de ejemplo
+IT-008;Lector de códigos;SERIE-EJEMPLO-0008;Sucursal Sur;En uso;2025-12-19;2028-09-09;datos de ejemplo
+IT-009;PC de escritorio;SERIE-EJEMPLO-0009;Depósito;En uso;2025-04-04;2028-10-24;datos de ejemplo
+IT-010;Notebook;SERIE-EJEMPLO-0010;Depósito;En depósito;2026-06-09;2027-03-07;datos de ejemplo
+IT-011;Terminal POS;SERIE-EJEMPLO-0011;Casa Central;En uso;2024-06-12;2026-08-28;datos de ejemplo
+IT-012;Impresora fiscal;SERIE-EJEMPLO-0012;Sucursal Norte;En uso;2024-10-11;2026-12-04;datos de ejemplo
+IT-013;Router;SERIE-EJEMPLO-0013;Sucursal Sur;En uso;2026-02-20;2026-12-10;datos de ejemplo
+IT-014;Impresora de etiquetas;SERIE-EJEMPLO-0014;Depósito;En uso;2025-01-24;2027-01-06;datos de ejemplo
+IT-015;Monitor;SERIE-EJEMPLO-0015;Administración;En reparación;2024-12-18;2027-11-26;datos de ejemplo
+IT-016;Lector de códigos;SERIE-EJEMPLO-0016;Casa Central;En uso;2026-01-17;2028-06-13;datos de ejemplo
+IT-017;PC de escritorio;SERIE-EJEMPLO-0017;Sucursal Norte;En uso;2025-01-22;2027-05-20;datos de ejemplo
+IT-018;Notebook;SERIE-EJEMPLO-0018;Sucursal Sur;En uso;2026-04-29;2028-03-05;datos de ejemplo
+IT-019;Terminal POS;SERIE-EJEMPLO-0019;Depósito;En uso;2025-12-22;2027-05-11;datos de ejemplo
+IT-020;Impresora fiscal;SERIE-EJEMPLO-0020;Administración;Dado de baja;2024-08-21;2027-12-22;datos de ejemplo
+IT-021;Router;SERIE-EJEMPLO-0021;Casa Central;En reparación;2026-05-25;2026-10-27;datos de ejemplo
+IT-022;Impresora de etiquetas;SERIE-EJEMPLO-0022;Sucursal Norte;En uso;2025-01-24;2026-12-08;datos de ejemplo
+IT-023;Monitor;SERIE-EJEMPLO-0023;Sucursal Sur;En uso;2026-05-04;2026-12-11;datos de ejemplo
+IT-024;Lector de códigos;SERIE-EJEMPLO-0024;Depósito;En uso;2024-12-29;2027-01-13;datos de ejemplo
+IT-025;PC de escritorio;SERIE-EJEMPLO-0025;Administración;En uso;2025-12-19;2027-05-13;datos de ejemplo
+IT-026;Notebook;SERIE-EJEMPLO-0026;Depósito;En depósito;2024-06-24;2028-08-28;datos de ejemplo
+IT-027;Terminal POS;SERIE-EJEMPLO-0027;Sucursal Norte;En uso;2024-06-16;2028-06-16;datos de ejemplo
+IT-028;Impresora fiscal;SERIE-EJEMPLO-0028;Sucursal Sur;En uso;2025-10-17;2028-09-21;datos de ejemplo
+IT-029;Router;SERIE-EJEMPLO-0029;Depósito;En uso;2024-11-28;2027-04-27;datos de ejemplo
+IT-030;Impresora de etiquetas;SERIE-EJEMPLO-0030;Administración;En uso;2024-02-02;2028-01-18;datos de ejemplo
+IT-031;Monitor;SERIE-EJEMPLO-0031;Casa Central;En reparación;2024-03-08;2026-10-29;datos de ejemplo
+IT-032;Lector de códigos;SERIE-EJEMPLO-0032;Depósito;En depósito;2025-08-03;2026-12-28;datos de ejemplo
+IT-033;PC de escritorio;SERIE-EJEMPLO-0033;Sucursal Sur;En uso;2024-08-05;2026-12-20;datos de ejemplo
+IT-034;Notebook;SERIE-EJEMPLO-0034;Depósito;En uso;2025-10-20;2027-01-29;datos de ejemplo
+IT-035;Terminal POS;SERIE-EJEMPLO-0035;Depósito;En depósito;2024-05-22;2027-11-08;datos de ejemplo
+IT-036;Impresora fiscal;SERIE-EJEMPLO-0036;Depósito;En depósito;2025-07-05;2027-11-25;datos de ejemplo
+IT-037;Router;SERIE-EJEMPLO-0037;Sucursal Norte;En uso;2025-03-14;2028-10-18;datos de ejemplo
+IT-038;Impresora de etiquetas;SERIE-EJEMPLO-0038;Sucursal Sur;En uso;2024-08-12;2027-07-20;datos de ejemplo
+IT-039;Monitor;SERIE-EJEMPLO-0039;Depósito;En reparación;2024-04-03;2027-04-18;datos de ejemplo
+IT-040;Lector de códigos;SERIE-EJEMPLO-0040;Depósito;En depósito;2024-06-05;2027-08-11;datos de ejemplo
