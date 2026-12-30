@@ -1,4 +1,5 @@
 """La muestra del conciliador debe seguir cerrando de ambos lados."""
+
 from __future__ import annotations
 
 from pathlib import Path

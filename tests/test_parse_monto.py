@@ -1,4 +1,5 @@
 """Casos de parse_monto en los tres módulos del portafolio."""
+
 from __future__ import annotations
 
 from pathlib import Path

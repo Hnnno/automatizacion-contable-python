@@ -1,0 +1,23 @@
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = [
+    "04_consolidador_comprobantes_iva",
+    "05_conciliador_extracto_bancario",
+    "06_control_monotributo_alertas",
+    "07_sistema_contable_sql",
+    "08_liquidacion_sueldos",
+    "09_flujo_caja_dashboard",
+    "10_inventario_soporte_it",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["gastos_ml", "generar_datos", "clasificar"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

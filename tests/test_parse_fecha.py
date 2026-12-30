@@ -1,4 +1,5 @@
 """Formatos de fecha aceptados por el consolidador y el conciliador."""
+
 from __future__ import annotations
 
 from datetime import date

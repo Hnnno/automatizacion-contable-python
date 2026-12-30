@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """Genera un dataset SINTETICO de gastos y comprobantes argentinos.
 
 Portafolio de Gabriel Juarez.
@@ -7,6 +6,7 @@ AVISO: todos los registros son DATOS SINTETICOS DE EJEMPLO. No hay
 proveedores, CUIT, facturas ni importes reales. El archivo sirve solo
 para demostrar el clasificador de categorias contables.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -38,7 +38,6 @@ PROVEEDORES_COMPARTIDOS = [
     "Mercado Libre SRL",
     "Banco Galicia",
     "Banco Nacion",
-    "YPF SA",
     "Telecom Argentina SA",
     "Administracion Lopez Propiedades",
     "Estudio Contable Perez y Asoc",
@@ -47,6 +46,10 @@ PROVEEDORES_COMPARTIDOS = [
     "Prisma Medios de Pago",
     "Municipalidad de Moron",
 ]
+
+# Marcas de estación de servicio: en un extracto real casi siempre son combustible.
+# La ambigüedad genuina queda en el shop (YPF Full / Shell Select), no en "playa".
+ESTACIONES_SERVICIO = ("YPF SA", "Shell CAPSA", "Axion Energy", "Puma Energy")
 
 CATALOGO = {
     "Alquiler": {
@@ -168,6 +171,7 @@ CATALOGO = {
             "YPF SA",
             "Shell CAPSA",
             "Axion Energy",
+            "Puma Energy",
             "Cabify Argentina",
             "Uber BV",
             "Autopistas del Sol",
@@ -176,6 +180,8 @@ CATALOGO = {
         ],
         "conceptos": [
             "carga nafta super",
+            "carga nafta en playa",
+            "ticket playa carga combustible",
             "gasoil flota",
             "peaje autopista",
             "viaje Cabify reunion",
@@ -194,7 +200,7 @@ CATALOGO = {
             "PedidosYa",
             "Hotel NH Buenos Aires",
             "YPF Full",
-            "YPF SA",
+            "Shell Select",
             "Mercado Pago",
             "Cabify Argentina",
         ],
@@ -205,7 +211,7 @@ CATALOGO = {
             "cena con cliente",
             "hospedaje hotel",
             "pedido comida equipo",
-            "consumicion playa",
+            "sandwich y cafe en shop",
             "refrigerio capacitacion",
         ],
         "tipos": ["Ticket", "Factura B", "Factura A"],
@@ -285,13 +291,15 @@ CATALOGO = {
 
 # Texto ambiguo: el mismo proveedor o palabras parecidas, etiqueta verdadera distinta.
 CASOS_DIFICILES = [
-    ("YPF SA", "CONSUMO PLAYA FULL", "Ticket", "Comidas y viaticos", (3500, 22000)),
     ("YPF SA", "CARGA PLAYA 28L", "Ticket", "Combustible y movilidad", (16000, 70000)),
-    ("YPF SA", "TICKET PLAYA", "Ticket", "Comidas y viaticos", (4000, 18000)),
-    ("YPF SA", "TICKET PLAYA", "Ticket", "Combustible y movilidad", (18000, 65000)),
-    ("YPF Full", "PAGO ESTACION", "Ticket", "Comidas y viaticos", (4500, 20000)),
-    ("Shell CAPSA", "CONSUMO TIENDA", "Ticket", "Comidas y viaticos", (3000, 14000)),
+    ("YPF SA", "TICKET PLAYA NAFTA", "Ticket", "Combustible y movilidad", (14000, 65000)),
+    ("YPF SA", "CARGA COMBUSTIBLE", "Ticket", "Combustible y movilidad", (15000, 72000)),
+    ("YPF Full", "SANDWICH Y CAFE", "Ticket", "Comidas y viaticos", (4500, 20000)),
+    ("YPF Full", "ALMUERZO EN SHOP", "Ticket", "Comidas y viaticos", (5000, 22000)),
+    ("Shell Select", "CAFE Y MEDIALUNAS", "Ticket", "Comidas y viaticos", (3000, 14000)),
     ("Shell CAPSA", "CARGA COMBUSTIBLE", "Ticket", "Combustible y movilidad", (15000, 72000)),
+    ("Axion Energy", "CARGA NAFTA", "Ticket", "Combustible y movilidad", (14000, 68000)),
+    ("Puma Energy", "GASOIL FLOTA", "Ticket", "Combustible y movilidad", (16000, 75000)),
     ("Mercado Libre SRL", "COMPRA ML 44921", "Factura B", "Insumos de oficina", (8000, 80000)),
     ("Mercado Libre SRL", "COMPRA ML 88310", "Factura B", "Software y suscripciones", (9000, 95000)),
     ("Mercado Libre SRL", "PAGO ORDEN", "Factura B", "Insumos de oficina", (5000, 60000)),
@@ -455,14 +463,13 @@ def _fecha(rng: np.random.Generator) -> str:
 
 def _fila_catalogo(categoria: str, rng: np.random.Generator) -> dict:
     info = CATALOGO[categoria]
-    if rng.random() < 0.38:
-        proveedor = str(rng.choice(PROVEEDORES_COMPARTIDOS))
+    # Las estaciones no se usan como proveedor genérico de otras categorías.
+    if categoria != "Combustible y movilidad" and rng.random() < 0.38:
+        candidatos = [p for p in PROVEEDORES_COMPARTIDOS if p not in ESTACIONES_SERVICIO]
+        proveedor = str(rng.choice(candidatos))
     else:
         proveedor = str(rng.choice(info["proveedores"]))
-    if rng.random() < 0.30:
-        concepto = str(rng.choice(GENERICOS))
-    else:
-        concepto = str(rng.choice(info["conceptos"]))
+    concepto = str(rng.choice(GENERICOS)) if rng.random() < 0.30 else str(rng.choice(info["conceptos"]))
     tipo = str(rng.choice(info["tipos"] if rng.random() > 0.12 else TIPOS_COMPROBANTE))
     return {
         "fecha": _fecha(rng),
@@ -520,10 +527,7 @@ def generar_muestra_clasificacion(semilla: int = SEMILLA, n: int = 18) -> pd.Dat
     rng = np.random.default_rng(semilla + 7)
     filas = []
     for i in range(n):
-        if i % 3 == 0:
-            base = _fila_dificil(rng)
-        else:
-            base = _fila_catalogo(str(rng.choice(CATEGORIAS)), rng)
+        base = _fila_dificil(rng) if i % 3 == 0 else _fila_catalogo(str(rng.choice(CATEGORIAS)), rng)
         fila = {k: base[k] for k in COLUMNAS_DATOS if k != "categoria"}
         if i % 4 == 0:
             entero, dec = f"{fila['monto']:.2f}".split(".")
