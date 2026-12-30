@@ -141,3 +141,63 @@ def test_parse_monto_formatos_argentinos(gastos_ml):
     assert gastos_ml.parse_monto("18.422,42") == pytest.approx(18422.42)
     assert gastos_ml.parse_monto("$ 1.250.000,50") == pytest.approx(1250000.50)
     assert gastos_ml.parse_monto("125000.50") == pytest.approx(125000.50)
+
+
+def test_validar_csv_ok_y_errores_claros(gastos_ml):
+    muestra = pd.read_csv(
+        PROYECTO / "datos_entrada" / "gastos_a_clasificar_EJEMPLO.csv",
+        sep=";",
+        encoding="utf-8-sig",
+    )
+    muestra = gastos_ml.normalizar_columnas(muestra)
+    assert gastos_ml.validar_tabla_gastos(muestra) == []
+
+    vacio = pd.DataFrame()
+    assert any("vacío" in e.lower() or "vacio" in e.lower() for e in gastos_ml.validar_tabla_gastos(vacio))
+
+    incompleto = pd.DataFrame({"fecha": ["01/01/2026"], "proveedor": ["YPF"]})
+    errores = gastos_ml.validar_tabla_gastos(incompleto)
+    assert errores
+    assert "Faltan columnas" in errores[0]
+    assert "plantilla" in errores[0].lower()
+
+    malo = muestra.copy()
+    malo.loc[0, "monto"] = "no-es-un-monto"
+    errores_monto = gastos_ml.validar_tabla_gastos(malo)
+    assert any("montos" in e.lower() for e in errores_monto)
+
+
+def test_explicar_prediccion_en_lenguaje_simple(gastos_ml):
+    import joblib
+
+    modelo = joblib.load(PROYECTO / "modelo" / "clasificador_gastos.joblib")
+    fila = gastos_ml.leer_tabla(PROYECTO / "datos_entrada" / "gastos_a_clasificar_EJEMPLO.csv").iloc[[0]]
+    explicacion = gastos_ml.explicar_prediccion(modelo, fila, top_n=4)
+
+    assert explicacion["categoria"] in gastos_ml.CATEGORIAS
+    assert 0 <= explicacion["confianza"] <= 1
+    assert 1 <= len(explicacion["pistas"]) <= 4
+    assert explicacion["texto_plano"]
+    for pista in explicacion["pistas"]:
+        assert pista["texto"]
+        assert pista["aporte"] > 0
+        assert any(
+            palabra in pista["texto"].lower()
+            for palabra in ("palabra", "letras", "comprobante", "monto")
+        )
+
+
+def test_app_streamlit_smoke():
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(PROYECTO / "app.py"), default_timeout=20)
+    at.run()
+    assert not at.exception
+    assert "Clasificador de gastos" in " ".join(t.value for t in at.title)
+    # El botón de ejemplo tiene que poder clasificar sin subir un archivo.
+    botones = [b for b in at.button if "ejemplo" in b.label.lower()]
+    assert botones, "No aparece el botón para probar el archivo de ejemplo"
+    botones[0].click().run()
+    assert not at.exception
+    assert at.metric
