@@ -1,0 +1,412 @@
+{
+  "aviso": "Metricas obtenidas sobre un dataset SINTETICO de ejemplo. No representan desempeño sobre comprobantes reales.",
+  "semilla": 42,
+  "n_filas": 3600,
+  "n_train": 2880,
+  "n_test": 720,
+  "test_size": 0.2,
+  "mejor_modelo": "regresion_logistica",
+  "exactitud": 0.836111,
+  "f1_macro": 0.838822,
+  "modelos": {
+    "dummy": {
+      "cv_f1_macro_media": 0.022878,
+      "cv_f1_macro_desvio": 0.000133,
+      "cv_f1_macro_folds": [
+        0.022769,
+        0.022769,
+        0.022769,
+        0.023041,
+        0.023041
+      ],
+      "exactitud": 0.129167,
+      "f1_macro": 0.022878,
+      "reporte_clasificacion": {
+        "Alquiler": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 65.0
+        },
+        "Servicios": {
+          "precision": 0.12916666666666668,
+          "recall": 1.0,
+          "f1-score": 0.22878228782287824,
+          "support": 93.0
+        },
+        "Insumos de oficina": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 63.0
+        },
+        "Honorarios profesionales": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 55.0
+        },
+        "Impuestos y tasas": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 73.0
+        },
+        "Combustible y movilidad": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 75.0
+        },
+        "Comidas y viaticos": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 85.0
+        },
+        "Software y suscripciones": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 67.0
+        },
+        "Mantenimiento y reparaciones": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 69.0
+        },
+        "Bancarios y comisiones": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 75.0
+        },
+        "accuracy": 0.12916666666666668,
+        "macro avg": {
+          "precision": 0.012916666666666668,
+          "recall": 0.1,
+          "f1-score": 0.022878228782287825,
+          "support": 720.0
+        },
+        "weighted avg": {
+          "precision": 0.01668402777777778,
+          "recall": 0.12916666666666668,
+          "f1-score": 0.029551045510455103,
+          "support": 720.0
+        }
+      }
+    },
+    "regresion_logistica": {
+      "cv_f1_macro_media": 0.821066,
+      "cv_f1_macro_desvio": 0.009565,
+      "cv_f1_macro_folds": [
+        0.81371,
+        0.833824,
+        0.809712,
+        0.830897,
+        0.817188
+      ],
+      "exactitud": 0.836111,
+      "f1_macro": 0.838822,
+      "reporte_clasificacion": {
+        "Alquiler": {
+          "precision": 0.8787878787878788,
+          "recall": 0.8923076923076924,
+          "f1-score": 0.8854961832061069,
+          "support": 65.0
+        },
+        "Servicios": {
+          "precision": 0.7450980392156863,
+          "recall": 0.8172043010752689,
+          "f1-score": 0.7794871794871795,
+          "support": 93.0
+        },
+        "Insumos de oficina": {
+          "precision": 0.8275862068965517,
+          "recall": 0.7619047619047619,
+          "f1-score": 0.7933884297520661,
+          "support": 63.0
+        },
+        "Honorarios profesionales": {
+          "precision": 0.8888888888888888,
+          "recall": 0.8727272727272727,
+          "f1-score": 0.8807339449541285,
+          "support": 55.0
+        },
+        "Impuestos y tasas": {
+          "precision": 0.7215189873417721,
+          "recall": 0.7808219178082192,
+          "f1-score": 0.75,
+          "support": 73.0
+        },
+        "Combustible y movilidad": {
+          "precision": 0.9,
+          "recall": 0.84,
+          "f1-score": 0.8689655172413793,
+          "support": 75.0
+        },
+        "Comidas y viaticos": {
+          "precision": 0.8860759493670886,
+          "recall": 0.8235294117647058,
+          "f1-score": 0.8536585365853658,
+          "support": 85.0
+        },
+        "Software y suscripciones": {
+          "precision": 0.7857142857142857,
+          "recall": 0.8208955223880597,
+          "f1-score": 0.8029197080291971,
+          "support": 67.0
+        },
+        "Mantenimiento y reparaciones": {
+          "precision": 0.8923076923076924,
+          "recall": 0.8405797101449275,
+          "f1-score": 0.8656716417910447,
+          "support": 69.0
+        },
+        "Bancarios y comisiones": {
+          "precision": 0.8961038961038961,
+          "recall": 0.92,
+          "f1-score": 0.9078947368421053,
+          "support": 75.0
+        },
+        "accuracy": 0.8361111111111111,
+        "macro avg": {
+          "precision": 0.8422081824623742,
+          "recall": 0.8369970590120909,
+          "f1-score": 0.8388215877888573,
+          "support": 720.0
+        },
+        "weighted avg": {
+          "precision": 0.8393741271995481,
+          "recall": 0.8361111111111111,
+          "f1-score": 0.8369109111598857,
+          "support": 720.0
+        }
+      }
+    },
+    "linear_svc": {
+      "cv_f1_macro_media": 0.829369,
+      "cv_f1_macro_desvio": 0.015543,
+      "cv_f1_macro_folds": [
+        0.81817,
+        0.854027,
+        0.824867,
+        0.83928,
+        0.810503
+      ],
+      "exactitud": 0.823611,
+      "f1_macro": 0.826204,
+      "reporte_clasificacion": {
+        "Alquiler": {
+          "precision": 0.890625,
+          "recall": 0.8769230769230769,
+          "f1-score": 0.8837209302325582,
+          "support": 65.0
+        },
+        "Servicios": {
+          "precision": 0.7115384615384616,
+          "recall": 0.7956989247311828,
+          "f1-score": 0.751269035532995,
+          "support": 93.0
+        },
+        "Insumos de oficina": {
+          "precision": 0.8823529411764706,
+          "recall": 0.7142857142857143,
+          "f1-score": 0.7894736842105263,
+          "support": 63.0
+        },
+        "Honorarios profesionales": {
+          "precision": 0.8823529411764706,
+          "recall": 0.8181818181818182,
+          "f1-score": 0.8490566037735849,
+          "support": 55.0
+        },
+        "Impuestos y tasas": {
+          "precision": 0.7808219178082192,
+          "recall": 0.7808219178082192,
+          "f1-score": 0.7808219178082192,
+          "support": 73.0
+        },
+        "Combustible y movilidad": {
+          "precision": 0.863013698630137,
+          "recall": 0.84,
+          "f1-score": 0.8513513513513513,
+          "support": 75.0
+        },
+        "Comidas y viaticos": {
+          "precision": 0.8658536585365854,
+          "recall": 0.8352941176470589,
+          "f1-score": 0.8502994011976048,
+          "support": 85.0
+        },
+        "Software y suscripciones": {
+          "precision": 0.6923076923076923,
+          "recall": 0.8059701492537313,
+          "f1-score": 0.7448275862068966,
+          "support": 67.0
+        },
+        "Mantenimiento y reparaciones": {
+          "precision": 0.8787878787878788,
+          "recall": 0.8405797101449275,
+          "f1-score": 0.8592592592592593,
+          "support": 69.0
+        },
+        "Bancarios y comisiones": {
+          "precision": 0.8846153846153846,
+          "recall": 0.92,
+          "f1-score": 0.9019607843137255,
+          "support": 75.0
+        },
+        "accuracy": 0.8236111111111111,
+        "macro avg": {
+          "precision": 0.83322695745773,
+          "recall": 0.8227755428975729,
+          "f1-score": 0.826204055388672,
+          "support": 720.0
+        },
+        "weighted avg": {
+          "precision": 0.8289889864193102,
+          "recall": 0.8236111111111111,
+          "f1-score": 0.8245986562832267,
+          "support": 720.0
+        }
+      }
+    }
+  },
+  "etiquetas": [
+    "Alquiler",
+    "Servicios",
+    "Insumos de oficina",
+    "Honorarios profesionales",
+    "Impuestos y tasas",
+    "Combustible y movilidad",
+    "Comidas y viaticos",
+    "Software y suscripciones",
+    "Mantenimiento y reparaciones",
+    "Bancarios y comisiones"
+  ],
+  "matriz_confusion": [
+    [
+      58,
+      0,
+      0,
+      2,
+      3,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      76,
+      1,
+      1,
+      11,
+      1,
+      0,
+      0,
+      2,
+      1
+    ],
+    [
+      0,
+      1,
+      48,
+      1,
+      1,
+      0,
+      0,
+      9,
+      1,
+      2
+    ],
+    [
+      3,
+      3,
+      0,
+      48,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      4,
+      8,
+      0,
+      1,
+      57,
+      0,
+      1,
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      3,
+      0,
+      0,
+      1,
+      63,
+      7,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      3,
+      2,
+      0,
+      1,
+      4,
+      70,
+      2,
+      0,
+      2
+    ],
+    [
+      0,
+      1,
+      5,
+      0,
+      1,
+      1,
+      0,
+      55,
+      2,
+      2
+    ],
+    [
+      0,
+      6,
+      0,
+      1,
+      3,
+      1,
+      0,
+      0,
+      58,
+      0
+    ],
+    [
+      0,
+      1,
+      2,
+      0,
+      1,
+      0,
+      0,
+      2,
+      0,
+      69
+    ]
+  ],
+  "modelo_final": "El modelo guardado se reentrena con todas las filas despues de elegir el ganador por F1-macro en el conjunto de prueba."
+}
