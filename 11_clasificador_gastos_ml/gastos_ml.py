@@ -220,6 +220,19 @@ def construir_pipeline(
     )
 
 
+def normalizar_columnas(df: pd.DataFrame) -> pd.DataFrame:
+    """Pasa los encabezados a minúsculas y acepta alias habituales."""
+    out = df.copy()
+    out.columns = [re.sub(r"\s+", "_", str(c).strip().lower()) for c in out.columns]
+    alias = {
+        "concepto": "descripcion",
+        "tipo": "tipo_comprobante",
+        "importe": "monto",
+        "total": "monto",
+    }
+    return out.rename(columns={k: v for k, v in alias.items() if k in out.columns and v not in out.columns})
+
+
 def leer_tabla(ruta: Path) -> pd.DataFrame:
     ruta = Path(ruta)
     if not ruta.is_file():
@@ -228,15 +241,22 @@ def leer_tabla(ruta: Path) -> pd.DataFrame:
         df = pd.read_excel(ruta, dtype=str)
     else:
         df = pd.read_csv(ruta, sep=None, engine="python", dtype=str, encoding="utf-8-sig")
-    df.columns = [re.sub(r"\s+", "_", c.strip().lower()) for c in df.columns]
-    alias = {
-        "concepto": "descripcion",
-        "tipo": "tipo_comprobante",
-        "importe": "monto",
-        "total": "monto",
-    }
-    df = df.rename(columns={k: v for k, v in alias.items() if k in df.columns and v not in df.columns})
-    return df
+    return normalizar_columnas(df)
+
+
+def leer_tabla_subida(archivo, nombre: str) -> pd.DataFrame:
+    """Lee un CSV o Excel subido por el usuario."""
+    nombre = (nombre or "").lower()
+    try:
+        if nombre.endswith((".xlsx", ".xls")):
+            df = pd.read_excel(archivo, dtype=str)
+        else:
+            df = pd.read_csv(archivo, sep=None, engine="python", dtype=str, encoding="utf-8-sig")
+    except Exception as exc:
+        raise ValueError(
+            "No se pudo leer el archivo. Tiene que ser un CSV o Excel con encabezados en la primera fila."
+        ) from exc
+    return normalizar_columnas(df)
 
 
 def probabilidades(modelo: Pipeline, features: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -256,3 +276,155 @@ def probabilidades(modelo: Pipeline, features: pd.DataFrame) -> tuple[np.ndarray
 
 def marcar_revision(confianza: np.ndarray, umbral: float) -> list[str]:
     return [ETIQUETA_REVISION if c < umbral else "ok" for c in confianza]
+
+
+def validar_tabla_gastos(df: pd.DataFrame) -> list[str]:
+    """Revisa un archivo de gastos y devuelve errores en lenguaje simple.
+
+    Lista vacía = el archivo se puede clasificar.
+    """
+    errores: list[str] = []
+    if df is None or df.empty:
+        return ["El archivo está vacío. Tiene que tener al menos una fila de gastos."]
+
+    faltantes = [c for c in COLUMNAS_ENTRADA if c not in df.columns]
+    if faltantes:
+        nombres = ", ".join(faltantes)
+        esperadas = ", ".join(COLUMNAS_ENTRADA)
+        errores.append(
+            f"Faltan columnas: {nombres}. "
+            f"El archivo tiene que incluir: {esperadas}. "
+            "Podés descargar la plantilla de ejemplo desde la aplicación."
+        )
+        return errores
+
+    if df["proveedor"].fillna("").astype(str).str.strip().eq("").all() and df[
+        "descripcion"
+    ].fillna("").astype(str).str.strip().eq("").all():
+        errores.append("Todas las filas tienen proveedor y descripción vacíos.")
+
+    montos_malos = []
+    for i, valor in enumerate(df["monto"].tolist(), start=1):
+        try:
+            parse_monto(valor)
+        except ValueError:
+            montos_malos.append(i)
+            if len(montos_malos) >= 5:
+                break
+    if montos_malos:
+        filas = ", ".join(str(n) for n in montos_malos)
+        errores.append(
+            f"Hay montos que no se entienden (filas {filas}). "
+            "Usá números como 12500.50 o 12.500,50."
+        )
+    return errores
+
+
+def _nombres_features(modelo: Pipeline) -> list[str]:
+    """Nombres de columnas internas del modelo ya entrenado.
+
+    El transformador del monto no expone nombres, así que se reconstruyen
+    en el mismo orden en que ColumnTransformer arma la matriz.
+    """
+    prep = modelo.named_steps["prep"]
+    palabras = prep.named_transformers_["tfidf_word"].get_feature_names_out()
+    letras = prep.named_transformers_["tfidf_char"].get_feature_names_out()
+    tipos = prep.named_transformers_["tipo"].get_feature_names_out(["tipo_comprobante"])
+    return (
+        [f"palabra:{n}" for n in palabras]
+        + [f"letras:{n}" for n in letras]
+        + [f"tipo:{n}" for n in tipos]
+        + ["monto"]
+    )
+
+
+def _texto_feature(nombre: str, categoria: str, valor_feature: float, monto: float) -> str:
+    """Pasa un feature interno a una frase corta para el usuario."""
+    if nombre.startswith("palabra:"):
+        palabra = nombre.split(":", 1)[1]
+        return f"La palabra «{palabra}» empujó la predicción hacia {categoria}."
+    if nombre.startswith("letras:"):
+        letras = nombre.split(":", 1)[1].strip()
+        return f"La secuencia de letras «{letras}» empujó la predicción hacia {categoria}."
+    if nombre.startswith("tipo:"):
+        tipo = nombre.split(":", 1)[1].replace("tipo_comprobante_", "")
+        return f"El tipo de comprobante {tipo} sumó a favor de {categoria}."
+    if nombre == "monto":
+        monto_txt = f"$ {monto:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        if valor_feature < 0:
+            return (
+                f"El monto {monto_txt} es más bajo que el promedio de los gastos de ejemplo "
+                f"y eso coincidió con {categoria}."
+            )
+        return (
+            f"El monto {monto_txt} es más alto que el promedio de los gastos de ejemplo "
+            f"y eso coincidió con {categoria}."
+        )
+    return f"El dato «{nombre}» influyó en la predicción de {categoria}."
+
+
+def explicar_prediccion(modelo: Pipeline, fila: pd.DataFrame, top_n: int = 5) -> dict:
+    """Explica una predicción con los coeficientes de la regresión logística.
+
+    Devuelve la categoría, la confianza y las pistas que más empujaron
+    esa categoría (palabras, tipo de comprobante o monto).
+    """
+    if len(fila) != 1:
+        raise ValueError("explicar_prediccion espera exactamente una fila")
+    clf = modelo.named_steps["clf"]
+    if not hasattr(clf, "coef_"):
+        raise ValueError("La explicación pide un modelo lineal con coeficientes (regresión logística).")
+
+    features = preparar_features(fila)
+    pred, conf, _ = probabilidades(modelo, features)
+    categoria = str(pred[0])
+    X = modelo.named_steps["prep"].transform(features)
+    vector = X[0].toarray().ravel() if hasattr(X, "toarray") else np.asarray(X[0]).ravel()
+    nombres = _nombres_features(modelo)
+    if len(nombres) != len(vector):
+        raise RuntimeError("No coinciden los nombres de features con el modelo entrenado.")
+
+    idx_clase = list(modelo.classes_).index(categoria)
+    aportes = clf.coef_[idx_clase] * vector
+    # Primero palabras y tipo/monto: se leen mejor que los fragmentos de letras.
+    orden = np.argsort(aportes)[::-1]
+    elegidos = []
+    vistos = set()
+    for i in orden:
+        if aportes[i] <= 0:
+            break
+        nombre = nombres[i]
+        if nombre.startswith("letras:") and any(n.startswith("palabra:") for n in vistos):
+            continue
+        elegidos.append(i)
+        vistos.add(nombre)
+        if len(elegidos) >= top_n:
+            break
+    if not elegidos:
+        elegidos = [int(orden[0])]
+
+    monto = float(features.iloc[0]["monto"])
+    pistas = []
+    for i in elegidos:
+        pistas.append(
+            {
+                "feature": nombres[i],
+                "aporte": float(aportes[i]),
+                "texto": _texto_feature(nombres[i], categoria, float(vector[i]), monto),
+            }
+        )
+    return {
+        "categoria": categoria,
+        "confianza": float(conf[0]),
+        "pistas": pistas,
+        "texto_plano": " ".join(p["texto"] for p in pistas),
+    }
+
+
+def plantilla_csv() -> str:
+    """Plantilla mínima para que el usuario arme su CSV."""
+    return (
+        "fecha;proveedor;descripcion;tipo_comprobante;monto\n"
+        "15/03/2026;YPF SA;carga nafta super;Ticket;25000,00\n"
+        "16/03/2026;Edenor SA;factura de luz;Factura B;18450,30\n"
+    )
