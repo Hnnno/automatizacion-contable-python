@@ -4,14 +4,19 @@ Portafolio de Gabriel Juarez.
 Los datos de este proyecto son SINTETICOS / de ejemplo: no corresponden a
 comprobantes, proveedores ni importes reales.
 """
+
 from __future__ import annotations
 
 import re
 import sys
+from datetime import date, datetime
 from pathlib import Path
+from typing import Any
 
+import joblib
 import numpy as np
 import pandas as pd
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyClassifier
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -19,7 +24,6 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 from sklearn.svm import LinearSVC
-from sklearn.calibration import CalibratedClassifierCV
 
 BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR) not in sys.path:
@@ -29,6 +33,15 @@ SEMILLA = 42
 N_FILAS_DEFAULT = 3600
 UMBRAL_DEFAULT = 0.55
 ETIQUETA_REVISION = "revisar manualmente"
+FORMATO_FECHA_AR = "%d/%m/%Y"
+FORMATOS_FECHA_ENTRADA = (
+    "%d/%m/%Y",
+    "%d/%m/%y",
+    "%Y-%m-%d",
+    "%d-%m-%Y",
+    "%Y/%m/%d",
+    "%d.%m.%Y",
+)
 
 CATEGORIAS = [
     "Alquiler",
@@ -67,12 +80,32 @@ RUTA_METRICAS = BASE_DIR / "modelo" / "metricas.json"
 RUTA_MATRIZ = BASE_DIR / "matriz_confusion.png"
 
 STOPWORDS_ES = [
-    "de", "la", "el", "los", "las", "del", "y", "en", "a", "por", "para",
-    "con", "un", "una", "al", "se", "su", "sus", "o", "u", "que", "es",
+    "de",
+    "la",
+    "el",
+    "los",
+    "las",
+    "del",
+    "y",
+    "en",
+    "a",
+    "por",
+    "para",
+    "con",
+    "un",
+    "una",
+    "al",
+    "se",
+    "su",
+    "sus",
+    "o",
+    "u",
+    "que",
+    "es",
 ]
 
 
-def parse_monto(valor) -> float:
+def parse_monto(valor: Any) -> float:
     """Convierte montos en formato argentino o anglosajón a float."""
     if valor is None or (isinstance(valor, float) and np.isnan(valor)):
         raise ValueError("Monto vacío")
@@ -114,6 +147,67 @@ def parse_monto(valor) -> float:
     except ValueError as exc:
         raise ValueError(f"Monto no reconocido: {valor!r}") from exc
     return -monto if negativo else monto
+
+
+def parse_fecha(valor: Any) -> date | None:
+    """Interpreta fechas argentinas (DD/MM/AAAA) e ISO (AAAA-MM-DD)."""
+    if valor is None or (isinstance(valor, float) and np.isnan(valor)):
+        return None
+    if isinstance(valor, datetime):
+        return valor.date()
+    if isinstance(valor, date):
+        return valor
+    texto = str(valor).strip()
+    if not texto or texto.lower() in {"nan", "nat", "none"}:
+        return None
+    texto = texto.split(" ")[0]
+    for formato in FORMATOS_FECHA_ENTRADA:
+        try:
+            return datetime.strptime(texto, formato).date()
+        except ValueError:
+            continue
+    return None
+
+
+def formatear_fecha(valor: Any) -> str:
+    """Devuelve la fecha como DD/MM/AAAA. Si no se entiende, deja el texto original."""
+    fecha = parse_fecha(valor)
+    if fecha is None:
+        return "" if valor is None else str(valor).strip()
+    return fecha.strftime(FORMATO_FECHA_AR)
+
+
+def formato_ars(valor: Any) -> str:
+    """Formatea un monto como $ 1.234,56."""
+    try:
+        numero = parse_monto(valor)
+    except ValueError:
+        return str(valor)
+    texto = f"{numero:,.2f}"
+    return "$ " + texto.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def nivel_confianza(confianza: float, umbral: float = UMBRAL_DEFAULT) -> str:
+    """Etiqueta simple: alta / media / baja, alineada con el umbral de revisión."""
+    if confianza < umbral:
+        return "baja"
+    if confianza < max(umbral + 0.20, 0.75):
+        return "media"
+    return "alta"
+
+
+def barra_confianza(confianza: float, umbral: float = UMBRAL_DEFAULT) -> str:
+    """Barra de texto coloreada para tablas (verde / ámbar / rojo)."""
+    pct = int(round(float(confianza) * 100))
+    llenos = max(0, min(10, int(round(pct / 10))))
+    nivel = nivel_confianza(confianza, umbral)
+    simbolo = {"alta": "🟩", "media": "🟨", "baja": "🟥"}[nivel]
+    return f"{simbolo * llenos}{'⬜' * (10 - llenos)} {pct} %"
+
+
+def marca_nivel(confianza: float, umbral: float = UMBRAL_DEFAULT) -> str:
+    """Punto de color coherente con la barra y el umbral."""
+    return {"alta": "🟢", "media": "🟡", "baja": "🔴"}[nivel_confianza(confianza, umbral)]
 
 
 def _serie_texto(df: pd.DataFrame, columna: str) -> pd.Series:
@@ -278,6 +372,34 @@ def marcar_revision(confianza: np.ndarray, umbral: float) -> list[str]:
     return [ETIQUETA_REVISION if c < umbral else "ok" for c in confianza]
 
 
+def cargar_modelo(ruta: Path | None = None) -> Pipeline:
+    """Carga el modelo entrenado desde disco."""
+    destino = Path(ruta) if ruta is not None else RUTA_MODELO
+    if not destino.is_file():
+        raise FileNotFoundError(f"No está el modelo {destino}. Ejecutá primero: python3 entrenar.py")
+    return joblib.load(destino)
+
+
+def clasificar_dataframe(
+    df: pd.DataFrame,
+    modelo: Pipeline,
+    umbral: float = UMBRAL_DEFAULT,
+) -> pd.DataFrame:
+    """Agrega categoría predicha, confianza y marca de revisión."""
+    if umbral < 0 or umbral > 1:
+        raise ValueError("El umbral de confianza debe estar entre 0 y 1")
+    features = preparar_features(df)
+    pred, conf, _ = probabilidades(modelo, features)
+    out = df.copy()
+    if "fecha" in out.columns:
+        out["fecha"] = out["fecha"].map(formatear_fecha)
+    out["categoria_predicha"] = pred
+    out["confianza"] = [round(float(c), 4) for c in conf]
+    out["revision"] = marcar_revision(conf, umbral)
+    out["umbral_confianza"] = umbral
+    return out
+
+
 def validar_tabla_gastos(df: pd.DataFrame) -> list[str]:
     """Revisa un archivo de gastos y devuelve errores en lenguaje simple.
 
@@ -298,12 +420,14 @@ def validar_tabla_gastos(df: pd.DataFrame) -> list[str]:
         )
         return errores
 
-    if df["proveedor"].fillna("").astype(str).str.strip().eq("").all() and df[
-        "descripcion"
-    ].fillna("").astype(str).str.strip().eq("").all():
+    if (
+        df["proveedor"].fillna("").astype(str).str.strip().eq("").all()
+        and df["descripcion"].fillna("").astype(str).str.strip().eq("").all()
+    ):
         errores.append("Todas las filas tienen proveedor y descripción vacíos.")
 
     montos_malos = []
+    fechas_malas = []
     for i, valor in enumerate(df["monto"].tolist(), start=1):
         try:
             parse_monto(valor)
@@ -311,11 +435,18 @@ def validar_tabla_gastos(df: pd.DataFrame) -> list[str]:
             montos_malos.append(i)
             if len(montos_malos) >= 5:
                 break
+    for i, valor in enumerate(df["fecha"].tolist(), start=1):
+        if parse_fecha(valor) is None:
+            fechas_malas.append(i)
+            if len(fechas_malas) >= 5:
+                break
     if montos_malos:
         filas = ", ".join(str(n) for n in montos_malos)
+        errores.append(f"Hay montos que no se entienden (filas {filas}). Usá números como 12500.50 o 12.500,50.")
+    if fechas_malas:
+        filas = ", ".join(str(n) for n in fechas_malas)
         errores.append(
-            f"Hay montos que no se entienden (filas {filas}). "
-            "Usá números como 12500.50 o 12.500,50."
+            f"Hay fechas que no se entienden (filas {filas}). Usá DD/MM/AAAA (por ejemplo 15/03/2026) o AAAA-MM-DD."
         )
     return errores
 
@@ -331,10 +462,7 @@ def _nombres_features(modelo: Pipeline) -> list[str]:
     letras = prep.named_transformers_["tfidf_char"].get_feature_names_out()
     tipos = prep.named_transformers_["tipo"].get_feature_names_out(["tipo_comprobante"])
     return (
-        [f"palabra:{n}" for n in palabras]
-        + [f"letras:{n}" for n in letras]
-        + [f"tipo:{n}" for n in tipos]
-        + ["monto"]
+        [f"palabra:{n}" for n in palabras] + [f"letras:{n}" for n in letras] + [f"tipo:{n}" for n in tipos] + ["monto"]
     )
 
 

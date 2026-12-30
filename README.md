@@ -42,7 +42,8 @@ Las planillas `08_liquidacion_sueldos/08_Liquidacion_Sueldos.xlsx` y `09_flujo_c
 
 ```bash
 pip install -r requirements-dev.txt
+ruff check .
 python -m pytest
 ```
 
-La suite cubre `parse_monto` (formatos argentinos y anglosajones, miles sin decimales, negativos y espacios), `parse_fecha`, una corrida de la conciliación bancaria de ejemplo y el clasificador de gastos (dataset sintético, pipeline, validación de CSV, explicación de una predicción y un smoke test de la app). Los reportes de esa corrida se escriben en un directorio temporal, no en el repositorio.
+La suite cubre `parse_monto` (formatos argentinos y anglosajones, miles sin decimales, negativos y espacios), `parse_fecha`, una corrida de la conciliación bancaria de ejemplo y el clasificador de gastos (dataset sintético, pipeline, validación de CSV, fechas, explicación de una predicción y un smoke test de la app). El workflow de GitHub Actions corre `ruff` y `pytest`. Los reportes de esa corrida se escriben en un directorio temporal, no en el repositorio.

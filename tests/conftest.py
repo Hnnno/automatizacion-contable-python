@@ -1,4 +1,5 @@
 """Carga los scripts standalone (las carpetas empiezan con dígitos)."""
+
 from __future__ import annotations
 
 import importlib.util

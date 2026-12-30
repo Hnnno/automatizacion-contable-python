@@ -19,7 +19,7 @@ streamlit run 11_clasificador_gastos_ml/app.py
 2. Abrí la aplicación (se abre sola en el navegador).
 3. Tocá **Probar con el archivo de ejemplo**, o subí tu CSV.
 
-La pantalla muestra la categoría sugerida, la confianza en porcentaje y un aviso **Revisar** cuando el modelo no está seguro. Podés corregir la categoría y descargar Excel o CSV.
+La pantalla arranca en **modo oscuro**. En la barra lateral podés pasar a modo claro. Muestra la categoría sugerida, la confianza con barras verdes / ámbar / rojas y un aviso **Revisar** cuando el modelo no está seguro. Las fechas se ven como **DD/MM/AAAA**. Podés corregir la categoría y descargar Excel o CSV.
 
 ## Cómo está armado
 
@@ -39,9 +39,11 @@ flowchart LR
 3. **Predicción.** Elige una de las 10 categorías y dice qué tan seguro está.
 4. **Revisión.** Si la confianza queda debajo del umbral, la fila se marca para que una persona la mire.
 
+Las estaciones de servicio (YPF, Shell, Axion, Puma) y palabras como *nafta*, *combustible* o *playa* se tratan como **Combustible y movilidad**. La ambigüedad genuina queda en el shop: un ticket de *YPF Full* con sándwich y café puede ser **Comidas y viáticos**.
+
 ## Pantallas de la aplicación
 
-Pantalla principal con resultados:
+Pantalla principal con resultados (modo oscuro):
 
 ![Resultados de la clasificación](capturas/01_resultados.png)
 
@@ -59,7 +61,7 @@ Columnas obligatorias (el orden puede variar; también se aceptan `;` o `,`):
 
 | Columna | Ejemplo |
 |---|---|
-| `fecha` | `15/03/2026` |
+| `fecha` | `15/03/2026` o `2026-03-15` (se muestra como DD/MM/AAAA) |
 | `proveedor` | `YPF SA` |
 | `descripcion` | `carga nafta super` |
 | `tipo_comprobante` | `Ticket` |
@@ -69,8 +71,8 @@ En la app hay una **plantilla CSV** y el archivo de ejemplo `datos_entrada/gasto
 
 ## Glosario corto
 
-- **Exactitud:** de cada 100 comprobantes de prueba, cuántos quedaron en la categoría correcta. En la corrida de ejemplo fue **83,61 %**.
-- **F1:** promedio que combina “acertar cuando dice una categoría” y “no dejar pasar los casos de esa categoría”. Sirve cuando hay varias clases. El modelo elegido tuvo F1-macro **0,839**.
+- **Exactitud:** de cada 100 comprobantes de prueba, cuántos quedaron en la categoría correcta. En la corrida de ejemplo fue **82,08 %**.
+- **F1:** promedio que combina “acertar cuando dice una categoría” y “no dejar pasar los casos de esa categoría”. Sirve cuando hay varias clases. El modelo elegido tuvo F1-macro **0,821**.
 - **Confianza:** porcentaje de seguridad del modelo en *esa* fila. No es lo mismo que la exactitud general. Si es baja, conviene revisar.
 
 ## Datos sintéticos (no reales)
@@ -81,7 +83,7 @@ Los CSV de `datos_entrada/` llevan `EJEMPLO` en el nombre.
 
 ## Cómo se entrenó (detalle)
 
-El modelo **no cambió** en esta etapa de la aplicación. Sigue siendo una regresión logística sobre:
+El modelo es una regresión logística sobre:
 
 - TF-IDF de palabras y de letras (para tolerar typos);
 - tipo de comprobante;
@@ -91,11 +93,26 @@ Se comparó contra un baseline dummy y un LinearSVC. Ganó la regresión logíst
 
 | Modelo | Exactitud test | F1-macro test |
 |---|---:|---:|
-| Dummy (clase más frecuente) | 0,129 | 0,023 |
-| LinearSVC calibrado | 0,824 | 0,826 |
-| **Regresión logística** | **0,836** | **0,839** |
+| Dummy (clase más frecuente) | 0,125 | 0,022 |
+| LinearSVC calibrado | 0,808 | 0,810 |
+| **Regresión logística** | **0,821** | **0,821** |
 
-Esos números salen de `python3 entrenar.py` sobre datos sintéticos (2.880 filas de train y 720 de test). **No miden el desempeño con gastos reales.**
+Esos números salen de `python3 entrenar.py` sobre datos sintéticos (2.880 filas de train y 720 de test), después de corregir el generador para que YPF / playa / nafta queden en combustible. **No miden el desempeño con gastos reales.**
+
+Reporte por clase en el test (regresión logística):
+
+| Categoría | Precisión | Recall | F1 | Soporte |
+|---|---:|---:|---:|---:|
+| Alquiler | 0,88 | 0,88 | 0,88 | 64 |
+| Servicios | 0,72 | 0,81 | 0,76 | 90 |
+| Insumos de oficina | 0,75 | 0,80 | 0,77 | 59 |
+| Honorarios profesionales | 0,84 | 0,84 | 0,84 | 56 |
+| Impuestos y tasas | 0,73 | 0,81 | 0,77 | 72 |
+| Combustible y movilidad | 0,91 | 0,94 | 0,92 | 83 |
+| Comidas y viaticos | 0,94 | 0,70 | 0,80 | 83 |
+| Software y suscripciones | 0,82 | 0,76 | 0,79 | 72 |
+| Mantenimiento y reparaciones | 0,88 | 0,76 | 0,82 | 67 |
+| Bancarios y comisiones | 0,82 | 0,92 | 0,87 | 74 |
 
 ![Matriz de confusión del modelo elegido sobre datos sintéticos](matriz_confusion.png)
 
@@ -108,6 +125,15 @@ python3 clasificar.py --entrada datos_entrada/gastos_a_clasificar_EJEMPLO.csv --
 ```
 
 `clasificar.py` sigue disponible si preferís la línea de comandos.
+
+Para revisar calidad de código:
+
+```bash
+pip install -r requirements-dev.txt
+ruff check .
+ruff format --check .
+python -m pytest
+```
 
 ## Limitaciones y próximos pasos
 

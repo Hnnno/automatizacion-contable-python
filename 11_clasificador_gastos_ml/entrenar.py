@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """Entrena y evalua el clasificador de gastos.
 
 Portafolio de Gabriel Juarez.
 AVISO: el entrenamiento usa DATOS SINTETICOS DE EJEMPLO, no comprobantes reales.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -14,11 +14,12 @@ from pathlib import Path
 
 import joblib
 import matplotlib
+import numpy as np
+import pandas as pd
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import numpy as np
-from sklearn.metrics import (
+import matplotlib.pyplot as plt  # noqa: E402
+from sklearn.metrics import (  # noqa: E402
     accuracy_score,
     classification_report,
     confusion_matrix,

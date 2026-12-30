@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """Aplicación Streamlit para clasificar gastos.
 
 Pensada para alguien de administración o contabilidad, sin conocimientos
 técnicos. El modelo se entrenó con DATOS SINTETICOS DE EJEMPLO.
 """
+
 from __future__ import annotations
 
 import io
@@ -12,7 +12,6 @@ import sys
 from pathlib import Path
 
 import altair as alt
-import joblib
 import pandas as pd
 import streamlit as st
 
@@ -20,17 +19,21 @@ BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
-from clasificar import clasificar_dataframe  # noqa: E402
+from clasificar import resumen_por_categoria  # noqa: E402
 from gastos_ml import (  # noqa: E402
     CATEGORIAS,
     ETIQUETA_REVISION,
     RUTA_MODELO,
     RUTA_MUESTRA,
     UMBRAL_DEFAULT,
+    barra_confianza,
+    cargar_modelo,
+    clasificar_dataframe,
     explicar_prediccion,
+    formato_ars,
     leer_tabla,
     leer_tabla_subida,
-    parse_monto,
+    marca_nivel,
     plantilla_csv,
     validar_tabla_gastos,
 )
@@ -41,63 +44,119 @@ st.set_page_config(
     layout="wide",
 )
 
+CSS_OSCURO = """
+<style>
+.stApp { background-color: #1E2329; color: #E8E4DC; }
+[data-testid="stSidebar"] { background-color: #2A313A; }
+div[data-testid="stMetricValue"] { color: #E8E4DC; }
+.stAlert { border-radius: 8px; }
+</style>
+"""
+
+CSS_CLARO = """
+<style>
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"],
+[data-testid="stToolbar"], [data-testid="stMain"] {
+  background-color: #F4F1EA !important; color: #1F2933 !important;
+}
+[data-testid="stSidebar"], [data-testid="stSidebarContent"] {
+  background-color: #E7E2D8 !important;
+}
+[data-testid="stMain"] h1, [data-testid="stMain"] h2, [data-testid="stMain"] h3,
+[data-testid="stMain"] p, [data-testid="stMain"] label, [data-testid="stMain"] li,
+[data-testid="stSidebar"] p, [data-testid="stSidebar"] label, [data-testid="stSidebar"] span {
+  color: #1F2933 !important;
+}
+div[data-testid="stMetricValue"], div[data-testid="stMetricLabel"] { color: #1F2933 !important; }
+
+/* Avisos: fondo claro y texto oscuro, sin heredar el tema dark. */
+div[data-testid="stAlert"],
+div[data-testid="stAlert"] > div,
+[data-testid="stNotification"] {
+  background-color: #FFF6D8 !important;
+  color: #1F2933 !important;
+}
+div[data-testid="stAlert"] p,
+div[data-testid="stAlert"] span,
+div[data-testid="stAlert"] div {
+  color: #1F2933 !important;
+}
+
+[data-testid="stFileUploader"] section,
+[data-testid="stFileUploaderDropzone"],
+[data-testid="stFileUploader"] button,
+div[data-baseweb="select"] > div,
+div[data-baseweb="popover"] ul,
+div[data-baseweb="input"] > div {
+  background-color: #FFFFFF !important;
+  color: #1F2933 !important;
+}
+[data-testid="stFileUploader"] button *,
+[data-testid="stFileUploader"] small,
+[data-testid="stFileUploader"] span,
+div[data-baseweb="select"],
+div[data-baseweb="select"] > div,
+div[data-baseweb="select"] * {
+  background-color: #FFFFFF !important;
+  color: #1F2933 !important;
+}
+[data-testid="stCheckbox"] span[data-baseweb="checkbox"] > span,
+[data-testid="stCheckbox"] div[data-baseweb="checkbox"] {
+  background-color: #FFFFFF !important;
+  border-color: #1F4E78 !important;
+}
+
+.stButton button, .stDownloadButton button,
+[data-testid="stBaseButton-secondary"] {
+  background-color: #FFFFFF !important;
+  color: #1F2933 !important;
+  border: 1px solid #C8C1B4 !important;
+}
+.stButton button[kind="primary"],
+[data-testid="stBaseButton-primary"] {
+  background-color: #1F4E78 !important;
+  color: #FFFFFF !important;
+  border-color: #1F4E78 !important;
+}
+.stButton button[kind="primary"] *,
+[data-testid="stBaseButton-primary"] * { color: #FFFFFF !important; }
+
+[data-testid="stExpander"] { background-color: #FFFFFF !important; }
+[data-testid="stCheckbox"] label span { color: #1F2933 !important; }
+.stAlert { border-radius: 8px; }
+</style>
+"""
+
 
 @st.cache_resource
-def cargar_modelo():
+def cargar_modelo_cache():
+    """Carga el modelo una sola vez por sesión del servidor."""
     if not RUTA_MODELO.is_file():
         return None
-    return joblib.load(RUTA_MODELO)
+    return cargar_modelo(RUTA_MODELO)
 
 
-def formato_ars(valor) -> str:
-    try:
-        numero = parse_monto(valor)
-    except ValueError:
-        return str(valor)
-    texto = f"{numero:,.2f}"
-    return "$ " + texto.replace(",", "X").replace(".", ",").replace("X", ".")
+def aplicar_tema(modo: str) -> None:
+    st.markdown(CSS_CLARO if modo == "Claro" else CSS_OSCURO, unsafe_allow_html=True)
 
 
-def color_confianza(pct: float) -> str:
-    if pct >= 75:
-        return "🟢"
-    if pct >= 55:
-        return "🟡"
-    return "🔴"
-
-
-def preparar_tabla_vista(df: pd.DataFrame) -> pd.DataFrame:
+def preparar_tabla_vista(df: pd.DataFrame, umbral: float) -> pd.DataFrame:
+    """Arma la tabla visible: fechas AR, montos y barras de confianza."""
     vista = df.copy()
-    vista["confianza_%"] = (vista["confianza"] * 100).round(1)
-    vista["aviso"] = vista["confianza_%"].map(color_confianza)
-    vista["Revisar"] = vista["revision"].map(
-        lambda v: "Revisar" if v == ETIQUETA_REVISION else "OK"
-    )
+    vista["confianza_barra"] = [barra_confianza(float(c), umbral) for c in vista["confianza"]]
+    vista["aviso"] = [marca_nivel(float(c), umbral) for c in vista["confianza"]]
+    vista["Revisar"] = vista["revision"].map(lambda v: "Revisar" if v == ETIQUETA_REVISION else "OK")
     if "categoria_final" not in vista.columns:
         vista["categoria_final"] = vista["categoria_predicha"]
     vista["monto_ars"] = vista["monto"].map(formato_ars)
     return vista
 
 
-def resumen_categorias(df: pd.DataFrame) -> pd.DataFrame:
-    tmp = df.copy()
-    tmp["monto_num"] = tmp["monto"].map(lambda v: parse_monto(v))
-    col = "categoria_final" if "categoria_final" in tmp.columns else "categoria_predicha"
-    resumen = (
-        tmp.groupby(col, dropna=False)
-        .agg(cantidad=("monto_num", "size"), monto_ars=("monto_num", "sum"))
-        .reset_index()
-        .rename(columns={col: "categoria"})
-        .sort_values("monto_ars", ascending=False)
-    )
-    return resumen
-
-
 def excel_bytes(df: pd.DataFrame) -> bytes:
     buffer = io.BytesIO()
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
         df.to_excel(writer, index=False, sheet_name="Clasificacion")
-        resumen_categorias(df).to_excel(writer, index=False, sheet_name="Resumen")
+        resumen_por_categoria(df).to_excel(writer, index=False, sheet_name="Resumen")
         pd.DataFrame(
             {
                 "nota": [
@@ -109,7 +168,50 @@ def excel_bytes(df: pd.DataFrame) -> bytes:
     return buffer.getvalue()
 
 
-def main():
+def grafico_resumen(resumen: pd.DataFrame, modo: str) -> alt.Chart:
+    color_barra = "#8FB4D6" if modo == "Oscuro" else "#1F4E78"
+    color_texto = "#E8E4DC" if modo == "Oscuro" else "#1F2933"
+    color_fondo = "#1E2329" if modo == "Oscuro" else "#F4F1EA"
+    return (
+        alt.Chart(resumen)
+        .mark_bar(color=color_barra)
+        .encode(
+            x=alt.X("monto_ars:Q", title="Monto ARS"),
+            y=alt.Y(
+                "categoria:N",
+                sort="-x",
+                title="",
+                axis=alt.Axis(labelLimit=320, labelFontSize=13, labelColor=color_texto),
+            ),
+            tooltip=[
+                alt.Tooltip("categoria:N", title="Categoría"),
+                alt.Tooltip("cantidad:Q", title="Cantidad"),
+                alt.Tooltip("monto_ars:Q", title="Monto ARS", format=",.2f"),
+            ],
+        )
+        .properties(height=340, background=color_fondo)
+        .configure_axis(labelColor=color_texto, titleColor=color_texto, gridColor="#3A4350")
+        .configure_view(strokeWidth=0, fill=color_fondo)
+    )
+
+
+def main() -> None:
+    if "tema" not in st.session_state:
+        st.session_state["tema"] = "Oscuro"
+
+    with st.sidebar:
+        st.header("Apariencia")
+        st.radio(
+            "Tema",
+            options=["Oscuro", "Claro"],
+            key="tema",
+            help="El modo oscuro es el predeterminado para cuidar la vista.",
+        )
+        st.caption("El modo oscuro usa gris oscuro, no negro puro.")
+    tema = st.session_state["tema"]
+
+    aplicar_tema(tema)
+
     st.title("Clasificador de gastos")
     st.caption("Propone una categoría contable para cada comprobante y marca lo que conviene revisar.")
     st.warning(
@@ -117,7 +219,7 @@ def main():
         "No son comprobantes reales ni de ARCA. Usá el resultado como ayuda, no como asiento definitivo."
     )
 
-    modelo = cargar_modelo()
+    modelo = cargar_modelo_cache()
     if modelo is None:
         st.error("No está el modelo entrenado. En la carpeta del proyecto ejecutá: `python3 entrenar.py`.")
         st.stop()
@@ -168,6 +270,7 @@ def main():
     )
     st.caption(
         f"Si la confianza es menor a **{umbral_pct} %**, la fila queda marcada como **Revisar**. "
+        "Barras verdes = confianza alta, ámbar = media, rojas = baja. "
         "Un umbral más alto marca más filas (más prudente). Uno más bajo marca menos."
     )
     umbral = umbral_pct / 100.0
@@ -205,9 +308,8 @@ def main():
     st.success(f"Archivo listo: {origen} · {len(df_entrada)} filas.")
 
     clasificado = clasificar_dataframe(df_entrada, modelo, umbral=umbral)
-    vista = preparar_tabla_vista(clasificado)
+    vista = preparar_tabla_vista(clasificado, umbral)
 
-    # Conserva correcciones manuales si el usuario ya editó la misma cantidad de filas.
     prev = st.session_state.get("tabla_editada")
     if prev is not None and len(prev) == len(vista) and "categoria_final" in prev.columns:
         vista["categoria_final"] = prev["categoria_final"].values
@@ -242,7 +344,7 @@ def main():
                 "tipo_comprobante",
                 "monto_ars",
                 "categoria_predicha",
-                "confianza_%",
+                "confianza_barra",
                 "aviso",
                 "Revisar",
                 "categoria_final",
@@ -258,17 +360,12 @@ def main():
             "tipo_comprobante",
             "monto_ars",
             "categoria_predicha",
-            "confianza_%",
+            "confianza_barra",
             "aviso",
             "Revisar",
         ],
         column_config={
-            "confianza_%": st.column_config.ProgressColumn(
-                "Confianza",
-                min_value=0,
-                max_value=100,
-                format="%.0f %%",
-            ),
+            "confianza_barra": st.column_config.TextColumn("Confianza", width="medium"),
             "aviso": st.column_config.TextColumn("Nivel", width="small"),
             "categoria_final": st.column_config.SelectboxColumn(
                 "Categoría final",
@@ -278,16 +375,19 @@ def main():
             "categoria_predicha": "Categoría sugerida",
             "monto_ars": "Monto",
             "tipo_comprobante": "Comprobante",
+            "fecha": "Fecha",
         },
         key=f"editor_{solo_revisar}_{'|'.join(filtro_cat)}",
     )
 
-    # Vuelca las correcciones visibles sobre la tabla completa.
     if not editada.empty:
         vista.loc[editada.index, "categoria_final"] = editada["categoria_final"].values
     st.session_state["tabla_editada"] = vista
 
-    st.caption("🟢 confianza alta · 🟡 confianza media · 🔴 confianza baja. Podés corregir la categoría final en la última columna.")
+    st.caption(
+        "🟢 / barras verdes: confianza alta · 🟡 / ámbar: media · 🔴 / rojas: baja. "
+        "Las fechas se muestran como DD/MM/AAAA. Podés corregir la categoría final."
+    )
 
     st.subheader("3. Por qué sugirió esa categoría")
     if vista.empty:
@@ -312,36 +412,17 @@ def main():
             st.warning(str(exc))
 
     st.subheader("4. Resumen")
-    resumen = resumen_categorias(vista)
+    resumen = resumen_por_categoria(vista)
     st.dataframe(
         resumen.assign(monto_ars=resumen["monto_ars"].map(formato_ars)),
         hide_index=True,
         width="stretch",
     )
-    grafico = (
-        alt.Chart(resumen)
-        .mark_bar(color="#1F4E78")
-        .encode(
-            x=alt.X("monto_ars:Q", title="Monto ARS"),
-            y=alt.Y(
-                "categoria:N",
-                sort="-x",
-                title="",
-                axis=alt.Axis(labelLimit=320, labelFontSize=13),
-            ),
-            tooltip=[
-                alt.Tooltip("categoria:N", title="Categoría"),
-                alt.Tooltip("cantidad:Q", title="Cantidad"),
-                alt.Tooltip("monto_ars:Q", title="Monto ARS", format=",.2f"),
-            ],
-        )
-        .properties(height=340)
-    )
-    st.altair_chart(grafico, width="stretch")
+    st.altair_chart(grafico_resumen(resumen, tema), width="stretch")
     st.caption("Suma de montos en ARS por categoría final.")
 
     st.subheader("5. Descargar")
-    salida = vista.copy()
+    salida = vista.drop(columns=["confianza_barra", "aviso", "monto_ars"], errors="ignore")
     csv_bytes = salida.to_csv(index=False, sep=";").encode("utf-8-sig")
     d1, d2 = st.columns(2)
     d1.download_button(

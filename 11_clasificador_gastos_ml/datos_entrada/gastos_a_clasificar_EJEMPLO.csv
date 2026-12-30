@@ -1,19 +1,19 @@
 ﻿fecha;proveedor;descripcion;tipo_comprobante;monto
-12/04/2026;YPF SA;FAC.C 0017-00005906 Ticket Playa;Ticket;9.404,05
-07/10/2026;Yfp Sa;  REC 0002-00029161 viaticos viaje Rosario  ;Factura B;66097.65
-2026-05-04;Cabify Argentina;Movilidad Comercial;Factura B;60776.42
-2026-03-16;Mercado Pigo;  FC A 0012-00060226 pago  ;Ticket;49798.95
+12/04/2026;YPF SA;FAC.C 0017-00005906 Carga Combustible;Ticket;36.582,76
+07/10/2026;Banoc Nacion;  REC 0002-00029161 viaticos viaje Rosario  ;Factura B;66097.65
+15/07/2026;ypf sa;Viaje Cabbify Reunion;Ticket;60776.42
+2026-03-16;Mercado Pigo;  FC A 0012-00060226 pago  ;Ticket;109020.38
 2026-06-29;Mercado Pago;fc periodo;Factura B;23.398,03
-2026-08-05;Estudio Contable Perez y Asoc;  GASTO OPEERATIVO  ;Factura B;66411.0
-2026-05-09;prisma medios de pago;CUPON;Ticket;16793.73
-2026-11-16;CONSORCIO AV. IVADAVIA 2450;TK 0016-00078216 canonn locativo local;Recibo;351085.63
+2026-08-05;Pago Mis Cuentas;  GASTO OPEERATIVO  ;Factura B;66411.0
+2026-05-09;debito automatico;DEB ATU;Ticket;90047.49
+02/12/2025;ypf flul;PAGO 0016-00078216 viaticos viaje Rosario;Ticket;19064.39
 2026-10-23;Arba;    RETENCION  GANANCIAS    ;Recibo;70.580,08
-07/08/2026;shell capsa;FC A 0014-00021226 CARGA COMBUSTIBLE;Ticket;26053.74
-2026-08-20;BANCO MACRO;comision mantenimiento cuenta;Factura B;31645.09
-06/08/2026;DEBITO AUTOMATICO;eergia electrica;Ticket;106555.92
-2026-02-15;YPF AS;REC 0005-00079975 CONSMUO PLAYA FULL;Ticket;11.881,81
-27/05/2026;mercad pago;SERVICIO PROFESIONAL AUDITORIA;Factura C;356618.62
-2026-09-07;estudio contable perez y asoc;TK 0005-00009123 ABONO;Factura C;172863.33
-07/09/2026;Administracion Lopez Propiedades;Pago Mensual;Factura C;32579.03
-2026-07-26;Mercado Pago;REC 0009-00065447 Honorarios Escribania;Factura A;326.113,11
-19/08/2026;Debito Automatico;FC-B 0009-00016204 varios;Ticket;52712.63
+07/08/2026;axion energy;CARGA NAFTA;Ticket;45829.85
+2026-06-16;Consorcio Av. Rivadavia 2450;ALQ DEPOSITO ZONA NORTE;Factura B;279120.73
+2025-12-09;Libreria Hernandez;TINTA Y PAPELERIA;Factura B;64997.65
+04/06/2026;MERCADO PAGO;  FAC.C 0003-00001253 COM  ;Ticket;11.234,39
+10/07/2026;MICROSOFT ARGENTINA;hosting y doimnio;Factura C;129555.58
+2026-01-22;Personal Flow;FC A 0004-00088403 abono telefono y datos;Factura B;11065.05
+2026-07-26;estudio contable perez y asoc;Fc C Mensual;Factura C;89344.07
+2026-09-19;Banco Nacion;Interes Descubierto;Factura B;2.083,56
+2026-11-24;Mercado Libre SRL;Fc Per;Factura A;8682.01
