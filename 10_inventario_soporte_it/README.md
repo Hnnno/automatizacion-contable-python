@@ -20,6 +20,20 @@ Automatiza el control de activos informáticos y de tickets de soporte de un com
 
 Los SLA son supuestos de ejemplo, medidos en horas corridas: Crítica 4 h, Alta 8 h, Media 24 h y Baja 72 h. El cumplimiento se calcula sobre los tickets resueltos; los pendientes vencidos se informan por separado. Los tickets cancelados no intervienen en los tiempos ni en el SLA.
 
+## Demostración
+
+Indicadores del corte al 30/11/2026: activos, tickets, SLA y tiempos de resolución.
+
+![Resumen de inventario IT y soporte](../docs/img/10_it_resumen.webp)
+
+Activos por ubicación y estado.
+
+![Activos por ubicación y estado](../docs/img/10_it_activos.webp)
+
+Tickets resueltos y pendientes por prioridad.
+
+![Tickets por prioridad](../docs/img/10_it_tickets.webp)
+
 ## Ejecución
 
 Requiere Python 3.10 o superior.

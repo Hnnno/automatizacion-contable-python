@@ -43,6 +43,16 @@ python3 ejecutar_contabilidad.py --db contabilidad.db --salida Reporte_Sistema_C
 
 El archivo `datos_ejemplo.sql` ya viene incluido; `python3 generar_datos_ejemplo.py` permite regenerarlo.
 
+## Demostración
+
+Resumen ejecutivo de la corrida de ejemplo: asientos, cuadre de Debe y Haber, disponibilidades y resultado del período.
+
+![Resumen del sistema contable SQL](../docs/img/07_sql_resumen.webp)
+
+Ingresos y costos de octubre y noviembre de 2026.
+
+![Gráfico de ingresos y costos por mes](../docs/img/07_sql_grafico.webp)
+
 ## Alcance
 
 Es un modelo simplificado con fines demostrativos. No calcula depreciaciones, impuesto a las ganancias ni cierre de ejercicio. Para cargar otros asientos, editá `datos_ejemplo.sql`; el ejecutor detiene el proceso si encuentra un asiento desbalanceado.

@@ -13,6 +13,28 @@ Planilla de Excel para seguir y proyectar la caja de un comercio ficticio durant
 - **Presupuesto vs Real:** desvíos por categoría, considerando únicamente los meses cerrados. Un impacto positivo es favorable para la caja.
 - **Parámetros y uso:** saldo inicial, saldo mínimo deseado y estado de cada mes.
 
+## Demostración
+
+Tablero 2026 con indicadores, meses cerrados y proyectados, e ingresos y egresos mensuales.
+
+![Tablero de flujo de caja 2026](../docs/img/09_caja_tablero.webp)
+
+Ingresos y egresos actualizados por mes.
+
+![Ingresos y egresos por mes](../docs/img/09_caja_ingresos_egresos.webp)
+
+Saldo acumulado: presupuesto contra actualizado.
+
+![Saldo acumulado de caja](../docs/img/09_caja_saldo.webp)
+
+Egresos por categoría en los meses cerrados, presupuesto contra real.
+
+![Egresos por categoría](../docs/img/09_caja_egresos.webp)
+
+Composición anual de los ingresos actualizados.
+
+![Composición de ingresos](../docs/img/09_caja_composicion.webp)
+
 ## Uso
 
 Editá las celdas amarillas e ingresá los egresos como importes positivos. Cerrá los meses en orden, marcándolos como **Sí** en **Parámetros y uso** después de cargar sus valores reales. La planilla recalcula los totales y los gráficos automáticamente.

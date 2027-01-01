@@ -28,6 +28,16 @@ python3 control_monotributo.py
 - **Facturación mensual**: matriz cliente × mes con acumulado (`SUM`).
 - **Topes de referencia**: tabla de topes usada.
 
+## Demostración
+
+Semáforo de la cartera ficticia y clientes con alerta.
+
+![Resumen del control de Monotributo](../docs/img/06_monotributo_resumen.webp)
+
+Detalle por cliente, con acumulado de 12 meses, % del tope y semáforo.
+
+![Control de Monotributo por cliente](../docs/img/06_monotributo_clientes.webp)
+
 ## Datos de ejemplo
 
 La facturación es **ficticia**: 15 clientes monotributistas × 12 meses (12/2025 a 11/2026). Los topes son **Topes de referencia de ejemplo — actualizables según tabla vigente ARCA**; para usar datos reales alcanza con reemplazar el CSV de topes.
