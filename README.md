@@ -13,6 +13,118 @@ Proyectos en Python + Pandas / SQLite + Excel (openpyxl) y un clasificador de ga
 | `10_inventario_soporte_it/` | Inventario de activos IT, garantías y métricas de tickets de soporte | Python, Pandas, openpyxl |
 | `11_clasificador_gastos_ml/` | Clasifica gastos y comprobantes sintéticos en categorías contables, con confianza y revisión manual | Python, Pandas, scikit-learn, Streamlit |
 
+## Demostración
+
+Las imágenes salen de corridas reales con los datos ficticios de cada carpeta. No hay datos personales.
+
+### 11 · Clasificador de gastos
+
+Pantalla de carga en modo oscuro, con el archivo de ejemplo y el umbral de confianza.
+
+![Pantalla inicial del clasificador en modo oscuro](docs/img/11_clasificador_inicio_oscuro.webp)
+
+Resultados de la corrida de ejemplo: 18 comprobantes, 5 para revisar, categoría sugerida y barras de confianza verdes, ámbar y rojas.
+
+![Resultados clasificados en modo oscuro, con barras de confianza](docs/img/11_clasificador_resultados_oscuro.webp)
+
+La misma grilla en modo claro.
+
+![Resultados clasificados en modo claro](docs/img/11_clasificador_resultados_claro.webp)
+
+Explicación de un ticket de YPF: el modelo sugiere Combustible y movilidad con 97 % de confianza.
+
+![Explicación de la categoría sugerida](docs/img/11_clasificador_explicacion_oscuro.webp)
+
+Resumen por categoría y gráfico de montos en pesos.
+
+![Resumen y gráfico por categoría en modo oscuro](docs/img/11_clasificador_resumen_oscuro.webp)
+
+Matriz de confusión del entrenamiento con datos sintéticos (exactitud 0,821).
+
+![Matriz de confusión del clasificador](docs/img/11_matriz_confusion.webp)
+
+### 04 · Consolidador de comprobantes IVA
+
+Resumen de la corrida: 3 archivos, 77 filas leídas, 7 duplicados eliminados y 70 comprobantes limpios.
+
+![Resumen del consolidador de IVA](docs/img/04_iva_resumen.webp)
+
+Neto e IVA por alícuota, y posición de IVA del período.
+
+![Resumen de IVA por alícuota](docs/img/04_iva_alicuotas.webp)
+
+### 05 · Conciliador de extracto bancario
+
+Conciliación de ejemplo: 10 movimientos exactos, pendientes, una diferencia de $ 500 y estado CONCILIADA.
+
+![Resumen de la conciliación bancaria](docs/img/05_conciliacion_resumen.webp)
+
+### 06 · Control de Monotributo
+
+Semáforo de la cartera ficticia: 7 OK, 4 en atención, 2 para recategorizar y 2 con riesgo de exclusión.
+
+![Resumen del control de Monotributo](docs/img/06_monotributo_resumen.webp)
+
+Detalle por cliente, con % del tope y semáforo.
+
+![Control de Monotributo por cliente](docs/img/06_monotributo_clientes.webp)
+
+### 07 · Sistema contable SQL
+
+Resumen ejecutivo: 38 asientos, Debe y Haber cuadrados, y resultado del período.
+
+![Resumen del sistema contable SQL](docs/img/07_sql_resumen.webp)
+
+Ingresos y costos de octubre y noviembre de 2026.
+
+![Gráfico de ingresos y costos por mes](docs/img/07_sql_grafico.webp)
+
+### 08 · Liquidación de sueldos
+
+Totales de noviembre 2026 para 8 empleados de ejemplo, con control OK.
+
+![Resumen de la liquidación de sueldos](docs/img/08_sueldos_resumen.webp)
+
+Sueldo neto y aportes por empleado.
+
+![Gráfico de sueldo neto y aportes](docs/img/08_sueldos_grafico.webp)
+
+### 09 · Flujo de caja
+
+Tablero 2026 con saldo final, ingresos, egresos y los gráficos mensuales.
+
+![Tablero de flujo de caja 2026](docs/img/09_caja_tablero.webp)
+
+Ingresos y egresos actualizados por mes.
+
+![Ingresos y egresos por mes](docs/img/09_caja_ingresos_egresos.webp)
+
+Saldo acumulado: presupuesto contra actualizado.
+
+![Saldo acumulado de caja](docs/img/09_caja_saldo.webp)
+
+Egresos por categoría en los meses cerrados.
+
+![Egresos por categoría](docs/img/09_caja_egresos.webp)
+
+Composición anual de los ingresos.
+
+![Composición de ingresos](docs/img/09_caja_composicion.webp)
+
+### 10 · Inventario y soporte IT
+
+Indicadores del corte al 30/11/2026: 40 activos, 60 tickets y 73,6 % de SLA.
+
+![Resumen de inventario IT y soporte](docs/img/10_it_resumen.webp)
+
+Activos por ubicación y estado.
+
+![Activos por ubicación y estado](docs/img/10_it_activos.webp)
+
+Tickets resueltos y pendientes por prioridad.
+
+![Tickets por prioridad](docs/img/10_it_tickets.webp)
+
 ## Instalación y ejecución
 
 ```bash

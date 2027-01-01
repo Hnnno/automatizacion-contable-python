@@ -32,6 +32,12 @@ python3 conciliar_banco.py
 - **Pendientes y Diferencias**: pendientes en banco, pendientes en libro y diferencias de importe, con clasificación y acción sugerida.
 - **Movimientos**: todos los movimientos de ambos orígenes con su estado (trazabilidad).
 
+## Demostración
+
+Resumen de la corrida de ejemplo: movimientos conciliados, pendientes, diferencia de importe y saldo conciliado por ambos lados.
+
+![Resumen de la conciliación bancaria](../docs/img/05_conciliacion_resumen.webp)
+
 ## Datos de ejemplo
 
 Los CSV son **datos ficticios** e incluyen movimientos coincidentes, 2 comisiones bancarias y 1 impuesto no registrados, 1 depósito en tránsito, 1 cheque emitido no cobrado y 1 diferencia de importe.

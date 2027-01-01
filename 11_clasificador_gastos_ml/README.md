@@ -41,19 +41,33 @@ flowchart LR
 
 Las estaciones de servicio (YPF, Shell, Axion, Puma) y palabras como *nafta*, *combustible* o *playa* se tratan como **Combustible y movilidad**. La ambigüedad genuina queda en el shop: un ticket de *YPF Full* con sándwich y café puede ser **Comidas y viáticos**.
 
-## Pantallas de la aplicación
+## Demostración
 
-Pantalla principal con resultados (modo oscuro):
+Capturas de una corrida real con el archivo de ejemplo. Los datos son sintéticos.
 
-![Resultados de la clasificación](capturas/01_resultados.png)
+Pantalla de carga en modo oscuro.
 
-Explicación de un comprobante:
+![Pantalla inicial del clasificador en modo oscuro](../docs/img/11_clasificador_inicio_oscuro.webp)
 
-![Explicación de una fila](capturas/02_explicacion.png)
+Resultados: 18 comprobantes, 5 para revisar, categoría sugerida y barras de confianza verdes, ámbar y rojas.
 
-Resumen por categoría:
+![Resultados clasificados en modo oscuro, con barras de confianza](../docs/img/11_clasificador_resultados_oscuro.webp)
 
-![Resumen y gráfico](capturas/03_resumen.png)
+La misma grilla en modo claro.
+
+![Resultados clasificados en modo claro](../docs/img/11_clasificador_resultados_claro.webp)
+
+Explicación de un ticket de YPF: Combustible y movilidad con 97 % de confianza.
+
+![Explicación de la categoría sugerida](../docs/img/11_clasificador_explicacion_oscuro.webp)
+
+Resumen por categoría y gráfico de montos.
+
+![Resumen y gráfico por categoría en modo oscuro](../docs/img/11_clasificador_resumen_oscuro.webp)
+
+Matriz de confusión del entrenamiento con datos sintéticos.
+
+![Matriz de confusión del clasificador](../docs/img/11_matriz_confusion.webp)
 
 ## Qué archivo subir
 

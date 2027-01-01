@@ -33,6 +33,16 @@ Opciones: `--entrada <carpeta_csv>` y `--salida <archivo.xlsx>`.
 - **Resumen por alícuota**: neto e IVA por alícuota para compras y ventas (`SUMIFS`/`COUNTIFS`) y posición de IVA del período (débito − crédito).
 - **Auditoría descartes**: duplicados eliminados y filas inválidas, con archivo y fila de origen.
 
+## Demostración
+
+Resumen de la corrida con los CSV de ejemplo: 3 archivos, 7 duplicados eliminados y 70 comprobantes limpios.
+
+![Resumen del consolidador de IVA](../docs/img/04_iva_resumen.webp)
+
+Neto e IVA por alícuota, y saldo técnico del período.
+
+![Resumen de IVA por alícuota](../docs/img/04_iva_alicuotas.webp)
+
 ## Datos de ejemplo
 
 Los 3 CSV de `datos_entrada/` (con `EJEMPLO` en el nombre) son **datos ficticios** creados para la demostración, con 7 duplicados intencionales. `generar_datos_ejemplo.py` los regenera.
